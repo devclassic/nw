@@ -1,0 +1,14 @@
+{
+  "name": "app",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.js",
+  "node-remote": "<all_urls>",
+  "scripts": {
+    "dev": "tsx watch scripts/dev.js",
+    "build": "tsx scripts/build.js"
+  },
+  "devDependencies": {
+    "nw-builder": "^4.28.0"
+  }
+}
