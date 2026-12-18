@@ -1,11 +1,24 @@
 <template>
   <h1>Hello World</h1>
-  <button @click="sayHello()">问候</button>
+  <div>测试字体，确认字体样式是否正常</div>
+  <button @click="state.show = !state.show">问候</button>
+
+  <el-dialog v-model="state.show" title="测试弹窗">
+    <span>{{ state.hello }}</span>
+    <template #footer>
+      <el-button @click="state.show = false">取消</el-button>
+      <el-button type="primary" @click="state.show = false">确定</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
-  const sayHello = () => {
-    const hello = require('hello-world-npm')
-    alert(hello())
-  }
+  import { reactive } from 'vue'
+
+  const hello = require('hello-world-npm')
+
+  const state = reactive({
+    hello: hello(),
+    show: false,
+  })
 </script>
