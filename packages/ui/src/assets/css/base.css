@@ -2,9 +2,9 @@
 @import 'vfonts/FiraSans.css';
 
 :root {
-  --font-sans: 'v-sans', sans-serif;
   --font-mono: 'v-mono', monospace;
-  --font-family-base: 'v-sans', 'v-mono', sans-serif, monospace;
+  --font-sans: 'v-sans', sans-serif;
+  --font-family-base: 'v-mono', 'v-sans', monospace, sans-serif;
   --el-font-family: var(--font-family-base);
 }
 
@@ -25,8 +25,8 @@ body,
 
 body {
   font-family: var(--font-family-base);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
