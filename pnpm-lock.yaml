@@ -6,6 +6,10 @@ settings:
 
 importers:
   .:
+    dependencies:
+      hello-world-npm:
+        specifier: ^1.1.1
+        version: 1.1.1
     devDependencies:
       cross-spawn:
         specifier: ^8.0.0
@@ -904,6 +908,13 @@ packages:
         integrity: sha512-55JNKuIW+vq4Ke1BjOTjM2YctQIvCT7GFzHwmfZPGo5wnrgkid0YQtnAleFSqumZm4az3n2BS+erby5ipJdgrg==,
       }
 
+  hello-world-npm@1.1.1:
+    resolution:
+      {
+        integrity: sha512-BlANCUuBixe7YT2IzCtNsSmVn6TY//X+bEUJWJpX+v8H4waUVaJ9qJiHhnu+YHqk2jrFsqQ4DioU2wD8+sNPLw==,
+      }
+    hasBin: true
+
   ieee754@1.2.1:
     resolution:
       {
@@ -1761,6 +1772,8 @@ snapshots:
   has-property-descriptors@1.0.2:
     dependencies:
       es-define-property: 1.0.1
+
+  hello-world-npm@1.1.1: {}
 
   ieee754@1.2.1: {}
 

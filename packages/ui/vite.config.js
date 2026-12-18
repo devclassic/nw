@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import Vue from '@vitejs/plugin-vue'
-import pkg from '../app/package.json' with { type: 'json' }
+import pkg from '../../package.json' with { type: 'json' }
 
 export default defineConfig({
   plugins: [Vue()],
