@@ -10,6 +10,8 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
+    assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 10240,
     rolldownOptions: {
       external: Object.keys(pkg.dependencies ?? {}),
     },
