@@ -32,7 +32,8 @@
 │       ├── icons/               # icon.ico / icon.png / icon.icns
 │       ├── scripts/
 │       │   ├── dev.js           # nw-builder mode: run（SDK）
-│       │   └── build.js         # nw-builder mode: build（normal）
+│       │   ├── build.js         # nw-builder mode: build（normal）
+│       │   └── gen-desktop.sh   # Linux 随包脚本模板：在目标机生成 .desktop
 │       ├── cache/               # NW.js 下载缓存（已 gitignore）
 │       ├── build/               # 打包暂存目录，由根 build 脚本生成（已 gitignore）
 │       └── dist/                # nw-builder 输出（已 gitignore）
@@ -54,7 +55,7 @@ pnpm install
 # 开发模式：Vite 热更新（http://localhost:2222）+ NW.js SDK 窗口
 pnpm dev
 
-# 生产构建：输出到根目录 dist/win-x64
+# 生产构建：输出到根目录 dist/linux-x64
 pnpm build
 
 # 格式化
@@ -78,7 +79,7 @@ pnpm format
    - 复制 `packages/app/src` → `build/src`
    - 读取 `packages/app/package.json`，移除 `scripts`、`devDependencies`，并把**根目录 `package.json` 的 `dependencies` 合并进 `build/package.json` 的 `dependencies`**（同名时以根目录为准）
    - 复制 `packages/ui/dist` → `build/ui`
-3. `pnpm -F app build`：以 `packages/app/build` 为 `srcDir`、`packages/app/dist/win-x64` 为 `outDir` 调用 nw-builder，生成 `package.nw` 与完整运行时。
+3. `pnpm -F app build`：以 `packages/app/build` 为 `srcDir`、`packages/app/dist/linux-x64` 为 `outDir` 调用 nw-builder，生成 `package.nw` 与完整运行时。
 4. 用 `packages/app/dist` 覆盖根目录 `dist`。
 
 > `nw-builder` 的 `srcDir` 必须指向干净的暂存目录，不能是 `packages/app` 本身：否则它会把整个目录（含 `cache/`、`dist/`、`node_modules/`）复制进输出目录，甚至因为目标目录位于源目录内部而抛出 `ERR_FS_CP_EINVAL`。
@@ -87,7 +88,23 @@ pnpm format
 
 ### 多平台打包
 
-当前 `packages/app/scripts/build.js` 默认产出 **Windows x64**（`dist/win-x64`，可执行文件名为 `hello.exe`）。文件中已注释保留 Windows arm64、Linux x64/arm64、macOS x64/arm64 的配置，按需取消注释并调整 `outDir`、图标即可；根 `scripts/build.js` 最后一步会把 `packages/app/dist` 整体复制到根 `dist/`。
+当前 `packages/app/scripts/build.js` 默认产出 **Linux x64**（`dist/linux-x64`，可执行文件名为 `hello`）。文件中已注释保留 Windows x64/arm64、Linux arm64、macOS x64/arm64 的配置，按需取消注释并调整 `outDir`、图标即可；根 `scripts/build.js` 最后一步会把 `packages/app/dist` 整体复制到根 `dist/`。
+
+### Linux 桌面快捷方式
+
+nw-builder 构建 Linux 时自动生成的 `hello.desktop` 中 `Exec` / `Path` / `Icon` 都是**打包机上的绝对路径**，交叉打包拷贝到目标机后无法使用。因此 `packages/app/scripts/build.js` 在 Linux 构建完成后会：
+
+1. 删除 nw-builder 生成的 `hello.desktop`；
+2. 把 `packages/app/icons/icon.png` 复制到输出目录（`icon.png`）；
+3. 把 `packages/app/scripts/gen-desktop.sh` 模板中的占位符替换为实际应用名与图标名后写入输出目录。
+
+把整个输出目录拷贝到 Linux 目标机后，进入程序目录执行：
+
+```bash
+sh gen-desktop.sh
+```
+
+即可在当前目录生成 `hello.desktop`，其中 `Exec`、`Path`、`Icon` 均指向目标机上的实际绝对路径（按脚本所在目录解析），同时会给可执行文件补上执行权限。若移动了程序目录，重新执行一次脚本即可。
 
 ## 依赖管理
 
@@ -125,7 +142,7 @@ alert(hello())
 打包时依赖的流转过程：
 
 1. 根 `scripts/build.js` 自动把根 `dependencies` 合并进 `packages/app/build/package.json`。
-2. `packages/app/scripts/build.js` 中 `managedManifest: true` 时，nw-builder 会在输出目录生成 `package-lock.json`，注入 `"packageManager": "npm@*"`，并执行 `npm install` 把依赖装进 `dist/win-x64/package.nw/node_modules/`。
+2. `packages/app/scripts/build.js` 中 `managedManifest: true` 时，nw-builder 会在输出目录生成 `package-lock.json`，注入 `"packageManager": "npm@*"`，并执行 `npm install` 把依赖装进输出目录的 `package.nw/node_modules/`。
 3. 开发模式下（`pnpm dev`）NW 以 `packages/app` 为应用目录运行，Node 模块解析会向上找到根目录 `node_modules`，因此无需额外操作即可使用刚装的后端依赖。
 
 补充说明：
